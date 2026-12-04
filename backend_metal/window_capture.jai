@@ -122,15 +122,15 @@ gpu_validate_window_readback_non_black :: () -> bool {
     return ok;
 }
 
-temp_cfstring :: (s: string) -> CFStringRef #expand {
+temp_cfstring :: (s: string, caller := #scope_caller) -> CFStringRef #expand {
     cfstr := CFStringCreateWithBytes(null, s.data, s.count, .UTF8, false);
-    `defer CFRelease(cfstr);
+    defer,scope(caller) CFRelease(cfstr);
     return cfstr;
 }
 
-temp_cfnumber :: (f: float) -> CFNumberRef #expand {
+temp_cfnumber :: (f: float, caller := #scope_caller) -> CFNumberRef #expand {
     q := CFNumberCreate(null, .kCFNumberFloatType, *f);
-    `defer CFRelease(q);
+    defer,scope(caller) CFRelease(q);
     return q;
 }
 

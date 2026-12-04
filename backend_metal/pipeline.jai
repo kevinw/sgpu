@@ -785,29 +785,29 @@ new_library_or_return_0 :: (source: []u8, debug_name: string) -> *MTLLibrary #ex
     library := MTLDevice.newLibraryWithSource(mtl_device, to_temp_nsstring(cast(string)source), compile_options, *error);
     if log_error_if_not_null(error) {
         log_error("Failed to compile %.", debug_name);
-        `return 0;
+        return,invoker 0;
     }
     if library == null {
         log_error("Failed to create % library", debug_name);
-        `return 0;
+        return,invoker 0;
     }
     return library;
 }
 
-new_scoped_library_or_return_0 :: (source: []u8, debug_name: string) -> *MTLLibrary #expand {
+new_scoped_library_or_return_0 :: (source: []u8, debug_name: string, caller := #scope_caller) -> *MTLLibrary #expand {
     compile_options := new_scoped_common_mtl_compile_options();
 
     error: *NSError;
     library := MTLDevice.newLibraryWithSource(mtl_device, to_temp_nsstring(cast(string)source), compile_options, *error);
     if log_error_if_not_null(error) {
         log_error("Failed to compile %.", debug_name);
-        `return 0;
+        return,invoker 0;
     }
     if library == null {
         log_error("Failed to create % library", debug_name);
-        `return 0;
+        return,invoker 0;
     }
-    `defer release(library);
+    defer,scope(caller) release(library);
     return library;
 }
 
@@ -969,13 +969,13 @@ color_write_mask_to_mtl :: (mask: Component_Flags) -> MTLColorWriteMask {
 return_if :: (cond: bool, message: string) #expand {
     if cond {
         log_error(message);
-        `return;
+        return,invoker;
     }
 }
 
-new_scoped_common_mtl_compile_options :: () -> *MTLCompileOptions #expand {
+new_scoped_common_mtl_compile_options :: (caller := #scope_caller) -> *MTLCompileOptions #expand {
     using opts := objc_new(MTLCompileOptions);
-    `defer release(opts);
+    defer,scope(caller) release(opts);
 
     // Create compile options with Metal 3.2 language version (required for MTL4)
     setLanguageVersion(opts, ._3_2);
@@ -983,7 +983,7 @@ new_scoped_common_mtl_compile_options :: () -> *MTLCompileOptions #expand {
     return opts;
 }
 
-new_scoped_library_from_file_or_return_0 :: (path: string, debug_name: string) -> *MTLLibrary #expand {
+new_scoped_library_from_file_or_return_0 :: (path: string, debug_name: string, caller := #scope_caller) -> *MTLLibrary #expand {
     load_path := path;
     uncached_path := make_uncached_metallib_copy(path);
     if uncached_path.count != 0 load_path = uncached_path;
@@ -992,13 +992,13 @@ new_scoped_library_from_file_or_return_0 :: (path: string, debug_name: string) -
     library := MTLDevice.newLibraryWithFile(mtl_device, to_temp_nsstring(load_path), *error);
     if log_error_if_not_null(error) {
         log_error("Failed to load % from file '%'.", debug_name, load_path);
-        `return 0;
+        return,invoker 0;
     }
     if library == null {
         log_error("Failed to create % from file '%'.", debug_name, load_path);
-        `return 0;
+        return,invoker 0;
     }
-    `defer release(library);
+    defer,scope(caller) release(library);
     return library;
 }
 
@@ -1084,12 +1084,13 @@ NSUTF8StringEncoding :: 4;
 File :: #import "File";
 String :: #import "String";
 
-for_expansion :: (array: *$T/NSArray, body: Code, flags: For_Flags) #expand {
+for_expansion :: (array: *$T/NSArray, body: Code, flags: For_Flags, iterators: Scope, body_scope: Scope) #expand {
     assert(array != null, "for_expansion for NSArray received a null pointer");
     #assert(flags == 0);
     for i: 0..array.count(array) - 1 {
-        `it := array.objectAtIndex(array, i);
-        `it_index := i;
-        #insert(remove=#assert(false)) body;
+        it := array.objectAtIndex(array, i);
+        it_index := i;
+        #scope_bind(iterators)(it, it_index);
+        #insert,scope(body_scope) (remove=#assert(false)) body;
     }
 }

@@ -670,7 +670,7 @@ return_if_error :: (vk_result: VkResult, v: $T) #expand {
             debug_break();
         }
         // #todo: convert VkResult to GpuResult
-        `return Gpu_Result.FATAL_ERROR_UNKNOWN, v;
+        return,invoker Gpu_Result.FATAL_ERROR_UNKNOWN, v;
     }
 }
 
@@ -680,7 +680,7 @@ return_if_error :: (vk_result: VkResult) #expand {
             debug_break();
         }
         // #todo: convert VkResult to GpuResult
-        `return Gpu_Result.FATAL_ERROR_UNKNOWN;
+        return,invoker Gpu_Result.FATAL_ERROR_UNKNOWN;
     }
 }
 
@@ -689,7 +689,7 @@ return_if_error :: (result: Gpu_Result, v: $T) #expand {
         #if DEBUG_ASSERTS {
             debug_break();
         }
-        `return result, v;
+        return,invoker result, v;
     }
 }
 
@@ -698,7 +698,7 @@ return_if_error :: (result: Gpu_Result) #expand {
         #if DEBUG_ASSERTS {
             debug_break();
         }
-        `return result;
+        return,invoker result;
     }
 }
 

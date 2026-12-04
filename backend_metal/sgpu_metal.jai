@@ -701,13 +701,13 @@ log_gpu_result_return :: (result: Gpu_Result, message: string = "", loc := #call
 return_error :: (result: Gpu_Result, v: $T, message: string = "", args: ..Any, loc := #caller_location) #expand {
     text := ifx message.count != 0 then tprint(message, args) else "";
     log_gpu_result_return(result, text, loc);
-    `return result, v;
+    return,invoker result, v;
 }
 
 return_error :: (result: Gpu_Result, message: string = "", args: ..Any, loc := #caller_location) #expand {
     text := ifx message.count != 0 then tprint(message, args) else "";
     log_gpu_result_return(result, text, loc);
-    `return result;
+    return,invoker result;
 }
 
 return_if_error :: (result: Gpu_Result, v: $T) #expand {
@@ -716,7 +716,7 @@ return_if_error :: (result: Gpu_Result, v: $T) #expand {
         #if DEBUG_ASSERTS {
             debug_break();
         }
-        `return result, v;
+        return,invoker result, v;
     }
 }
 
@@ -726,13 +726,13 @@ return_if_error :: (result: Gpu_Result) #expand {
         #if DEBUG_ASSERTS {
             debug_break();
         }
-        `return result;
+        return,invoker result;
     }
 }
 
 return_if_null :: (ptr: *$T) #expand {
     if ptr == null {
-        `return;
+        return,invoker;
     }
 }
 
@@ -749,15 +749,15 @@ release_and_set_null :: (p: **$T/NSObject) {
     }
 }
 
-to_temp_nsstring :: (str: string) -> *NSString #expand {
+to_temp_nsstring :: (str: string, caller := #scope_caller) -> *NSString #expand {
     result := NSString.initWithString(objc_alloc(NSString), str);
-    `defer release(result);
+    defer,scope(caller) release(result);
     return result;
 }
 
-objc_new_defer_release :: ($type: Type) -> *type #expand {
+objc_new_defer_release :: ($type: Type, caller := #scope_caller) -> *type #expand {
     obj := objc_new(type);
-    `defer release(obj);
+    defer,scope(caller) release(obj);
     return obj;
 }
 

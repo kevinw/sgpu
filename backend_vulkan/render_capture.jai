@@ -13,10 +13,10 @@
         }
     }
 
-    gpu_scoped_capture :: () #expand {
+    gpu_scoped_capture :: (caller := #scope_caller) #expand {
         gpu_capture_start();
 
-        `defer gpu_capture_end();
+        defer,scope(caller) gpu_capture_end();
     }
 
 #scope_module

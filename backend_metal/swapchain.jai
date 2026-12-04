@@ -7,10 +7,10 @@ Native_Window_Type :: enum {
 }
 
 // Push and defer a pop in the parent scope, an autorelease pool for this frame
-gpu_push_frame :: () #expand {
+gpu_push_frame :: (caller := #scope_caller) #expand {
     assert(frame_autorelease_pool == null);
     frame_autorelease_pool = objc_new(NSAutoreleasePool);
-    `defer release_and_set_null(*frame_autorelease_pool);
+    defer,scope(caller) release_and_set_null(*frame_autorelease_pool);
 }
 
 gpu_init_swapchain :: (native_window: u64) {

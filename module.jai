@@ -68,7 +68,7 @@ gpu_log_memory_leaks :: () -> (has_leaks: bool) {
         if !has_leaks log("NOTE: sgpu leaks detected:");
         log("%.count: %", name, gpu_allocations.count);
         for table log("  %", FormatStruct.{value=it});
-        `has_leaks = true;
+        has_leaks = true;
     }
 
     show(cpu_allocations, "cpu_allocations");

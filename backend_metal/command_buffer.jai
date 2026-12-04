@@ -474,7 +474,7 @@ gpu_set_depth_stencil_state :: (cmd: Gpu_Command_Buffer, desc: Gpu_Depth_Stencil
 return_result_if :: (cond: bool, result: Gpu_Result, message: string, args: ..Any) -> Gpu_Result #expand {
     if cond {
         log_error(message, ..args);
-        `return result;
+        return,invoker result;
     }
 }
 
@@ -911,7 +911,7 @@ free_command_buffer :: (using cmd_info: *Command_Buffer_Info) {
 #if VALIDATION {
 clear_current_render_pass_views :: (cmd_info: *Command_Buffer_Info) {
     cmd_info.current_color_target_count = 0;
-    for *cmd_info.current_color_target_views it = 0;
+    for *cmd_info.current_color_target_views it.* = 0;
     cmd_info.current_depth_target_view = 0;
     cmd_info.current_stencil_target_view = 0;
 }

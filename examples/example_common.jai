@@ -10,7 +10,7 @@ SHOW_MEMORY_LEAKS :: true;
         dump_framebuffer: bool; @"?Dump the first frame's framebuffer to an image file."
     }
 
-    gpu_example_harness :: () -> Example_Options #expand {
+    gpu_example_harness :: (caller := #scope_caller) -> Example_Options #expand {
         Debug.init();
         Debug.set_report_mode(interactive = false);
 
@@ -24,7 +24,7 @@ SHOW_MEMORY_LEAKS :: true;
         args_ok, args, is_set := parse_arguments(Example_Options);
         if !args_ok exit(1);
 
-        #if SHOW_MEMORY_LEAKS `defer exit_with_error_on_memory_leak();
+        #if SHOW_MEMORY_LEAKS defer,scope(caller) exit_with_error_on_memory_leak();
 
         return args;
     }
